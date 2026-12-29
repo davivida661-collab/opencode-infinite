@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['plugin-v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  plugin-tests:
+    name: Plugin tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - name: Run Bun tests
+        run: bun test
+        working-directory: plugin
+
+  sidecar-tests:
+    name: Rust sidecar tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: plugin/sidecar -> target
+      - name: Run locked Rust tests
+        run: cargo test --locked --manifest-path plugin/sidecar/Cargo.toml
+
+  release-package:
+    name: Release package dry run
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build unsigned package without publishing
+        run: node plugin/scripts/package-release.mjs --no-sign --allow-missing-binaries --out-dir "$RUNNER_TEMP/dist"
+      - name: Verify archive layout and checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(node -p "require('./plugin/package.json').version")"
+          archive="opencode-infinite-plugin-${version}.zip"
+          zip_path="$RUNNER_TEMP/dist/$archive"
+          sums_path="$RUNNER_TEMP/dist/SHA256SUMS"
+          test -s "$zip_path"
+          test -s "$sums_path"
+          unzip -Z1 "$zip_path" > "$RUNNER_TEMP/archive-files.txt"
+          for required in \
+            plugin/install.ps1 \
+            plugin/install.sh \
+            plugin/package.json \
+            plugin/src/update.ts \
+            plugin/gui/update.js \
+            agents/example.md; do
+            grep -Fqx "$required" "$RUNNER_TEMP/archive-files.txt"
+          done
+          if grep -Eq '(^|/)(target|node_modules)/' "$RUNNER_TEMP/archive-files.txt"; then
+            echo 'Archive contains build output or installed dependencies.' >&2
+            exit 1
+          fi
+          expected="$(awk -v file="$archive" '$2 == file { print $1 }' "$sums_path")"
+          actual="$(sha256sum "$zip_path" | cut -d' ' -f1)"
+          test -n "$expected"
+          test "$expected" = "$actual"

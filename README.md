@@ -31,10 +31,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\plugin\install-release.ps1
 ```
 
 Full documentation — modes, commands, Desktop GUI, settings, known limits: [`plugin/README.md`](plugin/README.md).
-Latest release: [plugin-v0.8.0](https://gitlab.com/jekooo/opencode-infinite/-/releases/plugin-v0.8.0).
+Latest release: [plugin-v0.9.1](https://gitlab.com/jekooo/opencode-infinite/-/releases/plugin-v0.9.1).
+
+## GitHub mirror
+
+This repository is a GitHub copy of the upstream project at [GitLab](https://gitlab.com/jekooo/opencode-infinite). It is not an independent release channel: signed update manifests, release archives, and installer/update URLs remain tied to the GitLab upstream. GitHub Actions validates changes here, but does not synchronize source or publish releases.
 
 ## Layout
-
 | Path | What it is |
 |---|---|
 | `plugin/` | the plugin package: server/TUI/Desktop halves (`src/`, `gui/`), Rust sidecar with the vendored engine (`sidecar/`), installers, tests |

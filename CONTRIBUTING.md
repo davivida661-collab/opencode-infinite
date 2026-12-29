@@ -46,6 +46,8 @@ for when a `macos`-tagged runner exists.
 
 Both checks run in CI on merge requests (`bun test` and `cargo test --locked`).
 
+This GitHub copy also runs `.github/workflows/ci.yml` on pushes to `main`, pull requests, release tags, and manual dispatch. It runs the Bun and locked Cargo tests and validates an unsigned release-package dry run; it does not publish artifacts or use release credentials.
+
 ## What a merge request needs
 
 - The change and the reason, in the description.

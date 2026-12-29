@@ -1,0 +1,52 @@
+name: Bug report
+description: Report a reproducible problem with the plugin.
+title: "[Bug]: "
+body:
+  - type: input
+    id: plugin-version
+    attributes:
+      label: Plugin version
+      description: Include the version shown by `/infinite status`.
+      placeholder: 0.9.1
+    validations:
+      required: true
+  - type: input
+    id: opencode-version
+    attributes:
+      label: OpenCode version
+      placeholder: e.g. 1.2.3
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Operating system
+      options:
+        - Windows x64
+        - Linux
+        - macOS
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: List the smallest sequence that reproduces the problem.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected-actual
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs
+      description: Redact tokens, credentials, private prompts, IP addresses, and other sensitive data before posting.
+      render: text
+    validations:
+      required: false
