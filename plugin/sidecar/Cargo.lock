@@ -1092,7 +1092,7 @@ dependencies = [
 name = "infinite-sidecar"
 version = "0.2.0"
 dependencies = [
- "getrandom 0.3.4",
+ "getrandom 0.4.4",
  "infinite-core",
  "infinite-tokens",
  "serde_json",
