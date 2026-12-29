@@ -43,7 +43,7 @@ param(
   [string]$Out
 )
 $ErrorActionPreference = 'Stop'
-$root = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
+$root = Split-Path (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent) -Parent
 if ($Playground -and -not $PSBoundParameters.ContainsKey('Port')) { $Port = 8791 }
 if (-not $Out) { $Out = Join-Path $root ($(if ($Playground) { 'target/web-playground' } else { 'target/web' })) }
 $fastRelease = [bool]$FastRelease -or $env:OPENCODE_WEB_FAST -eq '1'
