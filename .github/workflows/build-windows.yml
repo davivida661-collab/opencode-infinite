@@ -34,11 +34,12 @@ jobs:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
+            ~/.cargo/bin
             opencode-app/target
             opencode-app/node_modules
-          key: windows-x64-${{ runner.os }}-${{ hashFiles('opencode-app/Cargo.lock', 'opencode-app/bun.lock') }}
+          key: windows-x64-${{ runner.os }}-wasm-bindgen-0.2.129-${{ hashFiles('opencode-app/Cargo.lock', 'opencode-app/bun.lock') }}
           restore-keys: |
-            windows-x64-${{ runner.os }}-
+            windows-x64-${{ runner.os }}-wasm-bindgen-
 
       - name: Install JavaScript dependencies
         working-directory: opencode-app
@@ -50,7 +51,15 @@ jobs:
         run: |
           $toolchain = 'stable-x86_64-pc-windows-msvc'
           rustup target add wasm32-unknown-unknown --toolchain $toolchain
-          cargo "+$toolchain" install wasm-bindgen-cli --version 0.2.129 --locked
+          $wasmBindgen = Join-Path $env:USERPROFILE '.cargo\bin\wasm-bindgen.exe'
+          $needsInstall = $true
+          if (Test-Path $wasmBindgen) {
+            $installed = (& $wasmBindgen --version) -replace 'wasm-bindgen ', ''
+            $needsInstall = $installed -ne '0.2.129'
+          }
+          if ($needsInstall) {
+            cargo "+$toolchain" install wasm-bindgen-cli --version 0.2.129 --locked
+          }
           $env:RUSTUP_TOOLCHAIN = $toolchain
           Set-Location packages/desktop
           pwsh scripts/web.ps1 -NoServe
