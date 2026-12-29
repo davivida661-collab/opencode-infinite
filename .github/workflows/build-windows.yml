@@ -61,8 +61,7 @@ jobs:
             cargo "+$toolchain" install wasm-bindgen-cli --version 0.2.129 --locked
           }
           $env:RUSTUP_TOOLCHAIN = $toolchain
-          Set-Location packages/desktop
-          pwsh scripts/web.ps1 -NoServe
+          pwsh packages/desktop/scripts/web.ps1 -NoServe
 
       - name: Build bundled CLI
         working-directory: opencode-app
