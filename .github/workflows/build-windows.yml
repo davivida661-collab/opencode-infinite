@@ -48,8 +48,10 @@ jobs:
         shell: pwsh
         working-directory: opencode-app
         run: |
-          rustup target add wasm32-unknown-unknown
-          cargo install wasm-bindgen-cli --version 0.2.129 --locked
+          $toolchain = 'stable-x86_64-pc-windows-msvc'
+          rustup target add wasm32-unknown-unknown --toolchain $toolchain
+          cargo "+$toolchain" install wasm-bindgen-cli --version 0.2.129 --locked
+          $env:RUSTUP_TOOLCHAIN = $toolchain
           Set-Location packages/desktop
           pwsh scripts/web.ps1 -NoServe
 
