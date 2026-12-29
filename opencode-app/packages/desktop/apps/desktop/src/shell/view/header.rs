@@ -1,7 +1,6 @@
 pub(super) mod plugins;
 
 use crate::popup::MenuButton as _;
-#[cfg(not(target_arch = "wasm32"))]
 use opencode_feature_infinite::InfiniteHost as _;
 use std::cell::Cell;
 
