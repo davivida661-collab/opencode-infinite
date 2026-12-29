@@ -44,16 +44,6 @@ jobs:
         working-directory: opencode-app
         run: bun install --frozen-lockfile
 
-      - name: Build web interface
-        working-directory: opencode-app
-        shell: pwsh
-        run: |
-          Set-Location packages/app
-          bun run build
-        env:
-          OPENCODE_CHANNEL: latest
-          OPENCODE_VERSION: 2.67.0
-
       - name: Build bundled CLI
         working-directory: opencode-app
         shell: pwsh
@@ -70,6 +60,7 @@ jobs:
         env:
           OPENCODE_RUNE_BUILD_CHANNEL: latest
           OPENCODE_RUNE_VERSION: 2.67.0
+          OPENCODE_ALLOW_MISSING_TOOLS: '1'
           CARGO_TARGET_DIR: ${{ github.workspace }}\opencode-app\target
 
       - name: Verify bundled Infinite interface

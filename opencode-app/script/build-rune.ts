@@ -66,7 +66,9 @@ await $`bun run ${path.join(root, "script", "bundle-infinite-plugin.ts")} --targ
 await stageRuneTools({
   outDir,
   resources: path.join(root, "resources"),
-  requireTools: !fast,
+  // CI can produce the desktop artifact before optional WARP/Tor helpers are downloaded.
+  // The plugin/installer supplies those helpers separately; local release builds still fail closed.
+  requireTools: !fast && process.env["OPENCODE_ALLOW_MISSING_TOOLS"] !== "1",
 })
 
 // AGENTS.md presets (`agents/*.md` at the repository root) are read from beside the executable.
