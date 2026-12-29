@@ -32,9 +32,10 @@ jobs:
         uses: actions/cache@v4
         with:
           path: |
-            ~/.cargo/registry
-            ~/.cargo/git
-            ~/.cargo/bin
+            ~/.rustup
+            ~/.cargo
+            ~/.bun/install/cache
+            ~/.cache/binaryen
             opencode-app/target
             opencode-app/node_modules
           key: windows-x64-${{ runner.os }}-wasm-bindgen-0.2.129-${{ hashFiles('opencode-app/Cargo.lock', 'opencode-app/bun.lock') }}
