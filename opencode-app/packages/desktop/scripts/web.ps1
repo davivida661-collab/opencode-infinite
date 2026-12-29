@@ -44,6 +44,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent) -Parent
+$desktopRoot = Join-Path $root 'packages/desktop'
 if ($Playground -and -not $PSBoundParameters.ContainsKey('Port')) { $Port = 8791 }
 if (-not $Out) { $Out = Join-Path $root ($(if ($Playground) { 'target/web-playground' } else { 'target/web' })) }
 $fastRelease = [bool]$FastRelease -or $env:OPENCODE_WEB_FAST -eq '1'
@@ -477,7 +478,7 @@ for (const file of process.argv.slice(1)) {
 
     # 5. Append warming table on `app_bg.wasm` before `--finalize-manifest` (reads `name` and
     #    `__stack_pointer`, then drops `name`/`producers` unless `--keep-names`).
-    $warm = @($wasmOut, (Join-Path $root 'apps/web/warm.txt'))
+    $warm = @($wasmOut, (Join-Path $desktopRoot 'apps/web/warm.txt'))
     if ($Names) { $warm += '--keep-names' }
     & $js (Join-Path $PSScriptRoot 'web-warm.mjs') @warm
     if ($LASTEXITCODE) { throw "web-warm failed ($LASTEXITCODE)" }
@@ -555,7 +556,7 @@ fs.writeFileSync(path.join(nextDir, 'split-manifest.json'), JSON.stringify(manif
     }
     # The functions the page's warming workers compile ahead of it (`web-warm.mjs`, boot.js, warm.js), found
     # by the module's names, which a release then drops.
-    $warm = @($wasmOut, (Join-Path $root 'apps/web/warm.txt'))
+    $warm = @($wasmOut, (Join-Path $desktopRoot 'apps/web/warm.txt'))
     if ($Dev -or $Names) { $warm += '--keep-names' }
     & $js (Join-Path $PSScriptRoot 'web-warm.mjs') @warm
     if ($LASTEXITCODE) { throw "web-warm failed ($LASTEXITCODE)" }
@@ -564,16 +565,16 @@ fs.writeFileSync(path.join(nextDir, 'split-manifest.json'), JSON.stringify(manif
   # and when a terminal attaches (TERMINAL_FONTS): OpenMono/Inter faces ship as WOFF2 from
   # apps/web/fonts/, while optional on-demand CommitMono OTF cuts and licenses come from desktop.
   New-Item -ItemType Directory -Force (Join-Path $next 'fonts') | Out-Null
-  Copy-Item (Join-Path $root 'apps/web/fonts/*') (Join-Path $next 'fonts') -Include '*.woff2'
-  Copy-Item (Join-Path $root 'apps/desktop/assets/fonts/*') (Join-Path $next 'fonts') -Include 'CommitMono-*.otf', '*-LICENSE.txt', 'OpenMono-OFL.txt'
+  Copy-Item (Join-Path $desktopRoot 'apps/web/fonts/*') (Join-Path $next 'fonts') -Include '*.woff2'
+  Copy-Item (Join-Path $desktopRoot 'apps/desktop/assets/fonts/*') (Join-Path $next 'fonts') -Include 'CommitMono-*.otf', '*-LICENSE.txt', 'OpenMono-OFL.txt'
   # The spell checker's Hunspell dictionaries (SCOWL's en_US, wooorm/dictionaries `dictionary-en`), fetched when a field first checks.
   New-Item -ItemType Directory -Force (Join-Path $next 'spell') | Out-Null
-  Copy-Item (Join-Path $root 'apps/web/spell/*') (Join-Path $next 'spell') -Include '*.aff', '*.dic', '*.LICENSE.txt'
-  Copy-Item (Join-Path $root 'LICENSE'), (Join-Path $root 'THIRD_PARTY_NOTICES.md') $next
+  Copy-Item (Join-Path $desktopRoot 'apps/web/spell/*') (Join-Path $next 'spell') -Include '*.aff', '*.dic', '*.LICENSE.txt'
+  Copy-Item (Join-Path $desktopRoot 'LICENSE'), (Join-Path $desktopRoot 'THIRD_PARTY_NOTICES.md') $next
   # Bundled themes catalog and About's decorative brush SVG, fetched lazily on demand.
-  Copy-Item (Join-Path $root 'apps/desktop/assets/themes.json') $next
+  Copy-Item (Join-Path $desktopRoot 'apps/desktop/assets/themes.json') $next
   New-Item -ItemType Directory -Force (Join-Path $next 'assets') | Out-Null
-  Copy-Item (Join-Path $root 'features/settings/assets/anomaly-brush.svg.body') (Join-Path $next 'assets')
+  Copy-Item (Join-Path $desktopRoot 'features/settings/assets/anomaly-brush.svg.body') (Join-Path $next 'assets')
   # Every locale's messages but English, which the module carries; the page fetches the one it shows.
   & $js (Join-Path $PSScriptRoot 'web-i18n.mjs') (Join-Path $next 'i18n')
   if ($LASTEXITCODE) { throw "web-i18n failed ($LASTEXITCODE)" }
@@ -723,7 +724,7 @@ fs.writeFileSync(path.join(nextDir, 'split-manifest.json'), JSON.stringify(manif
     if (-not (Test-Path -LiteralPath $env:TERMINAL_WASM -PathType Leaf)) { throw "TERMINAL_WASM '$($env:TERMINAL_WASM)' not found." }
     Copy-Item -LiteralPath $env:TERMINAL_WASM -Destination $terminalOut
   } else {
-    $terminalManifest = Join-Path $root 'tools/terminal-wasm/Cargo.toml'
+    $terminalManifest = Join-Path $desktopRoot 'tools/terminal-wasm/Cargo.toml'
     if (-not (Test-Path -LiteralPath $terminalManifest -PathType Leaf)) { throw "Missing terminal-wasm guest crate: $terminalManifest (or set TERMINAL_WASM)" }
     $terminalTarget = Join-Path $meta.target_directory 'terminal-wasm'
     $terminalBuilt = Join-Path $terminalTarget 'wasm32-unknown-unknown/release/terminal_wasm.wasm'
@@ -770,9 +771,9 @@ fs.writeFileSync(path.join(nextDir, 'split-manifest.json'), JSON.stringify(manif
     }
   }
   # The sound effects the page plays when they're asked for (apps/desktop/src/workspace/system/sounds.rs).
-  Copy-Item -Recurse (Join-Path $root 'apps/desktop/assets/sounds') (Join-Path $next 'sounds')
+  Copy-Item -Recurse (Join-Path $desktopRoot 'apps/desktop/assets/sounds') (Join-Path $next 'sounds')
   # What a phone's Home Screen reads: the web app manifest and the app's icons (`apps/web/pwa`).
-  Copy-Item -Recurse (Join-Path $root 'apps/web/pwa/*') $next
+  Copy-Item -Recurse (Join-Path $desktopRoot 'apps/web/pwa/*') $next
   # Extended provider marks and file-type badges omitted from `opencode-web` under
   # `rune-theme-opencode/slim-web-icons`, fetched lazily after Frame 0 (`apps/web/src/icons.rs`).
   # Staged after `apps/web/pwa/*` so `Copy-Item -Recurse` does not collide on an existing `icons/` folder.
