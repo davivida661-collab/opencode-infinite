@@ -248,6 +248,14 @@ pub(super) fn header_with_context(
     // so active-family `session.usage.updated` ticks rebuild only this header's `session-header-context`.
     let ctx_snap = precomputed_ctx.or_else(|| info.map(|i| plugins::context_snapshot(s, &i.id, t)));
     let launch = info.is_some_and(|i| launching(s, i));
+    #[cfg(not(target_arch = "wasm32"))]
+    let infinite_inputs = (
+        s.infinite().token_stats.all_time.total,
+        s.infinite().token_stats.ip_tokens.total,
+        s.infinite().current_ip.clone(),
+    );
+    #[cfg(target_arch = "wasm32")]
+    let infinite_inputs = (0, 0, String::new());
     let inputs = (
         (p.theme, p.generation, p.dark),
         opencode_i18n::locale().id(),
@@ -265,11 +273,7 @@ pub(super) fn header_with_context(
             crate::plugin_host::header_surfaces_version(s),
             crate::plugin_host::ui::tooltip::slot_version_any(s, &["slot:session.header:"]),
         ),
-        (
-            s.infinite().token_stats.all_time.total,
-            s.infinite().token_stats.ip_tokens.total,
-            s.infinite().current_ip.clone(),
-        ),
+        infinite_inputs,
     );
     let target = info.map_or("none", |i| i.id.as_str());
     let (mut key_buf, mut key_owned) = ([0u8; 160], String::new());
