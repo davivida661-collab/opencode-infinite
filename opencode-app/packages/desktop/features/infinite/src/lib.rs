@@ -881,6 +881,7 @@ pub fn select_mode(host: &mut dyn InfiniteHost, choice: String) {
     worker::spawn_set_mode(st.tx.clone(), waker, choice);
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 fn seed_rotation_counter(st: &mut InfiniteState) {
     st.rotation_attempt = 1;
     st.rotation_budget = if st.rotate_forever {
