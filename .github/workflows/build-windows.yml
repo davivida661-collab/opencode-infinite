@@ -1,0 +1,87 @@
+name: Build OpenCode Infinite for Windows x64
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [desktop]
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows-x64:
+    runs-on: windows-2022
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Install Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.0'
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: stable-x86_64-pc-windows-msvc
+          target: x86_64-pc-windows-msvc
+
+      - name: Cache Rust and Bun dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            opencode-app/target
+            opencode-app/node_modules
+          key: windows-x64-${{ runner.os }}-${{ hashFiles('opencode-app/Cargo.lock', 'opencode-app/bun.lock') }}
+          restore-keys: |
+            windows-x64-${{ runner.os }}-
+
+      - name: Install JavaScript dependencies
+        working-directory: opencode-app
+        run: bun install --frozen-lockfile
+
+      - name: Build web interface
+        working-directory: opencode-app/packages/app
+        run: bun run build
+        env:
+          OPENCODE_CHANNEL: latest
+          OPENCODE_VERSION: 2.67.0
+
+      - name: Build bundled CLI
+        working-directory: opencode-app/packages/cli
+        run: bun run build --single --baseline
+        env:
+          OPENCODE_CHANNEL: latest
+          OPENCODE_VERSION: 2.67.0
+
+      - name: Build Rune desktop with Infinite UI and plugin
+        working-directory: opencode-app
+        run: bun script/build-rune.ts --profile release-thin --out dist/rune
+        env:
+          OPENCODE_RUNE_BUILD_CHANNEL: latest
+          OPENCODE_RUNE_VERSION: 2.67.0
+          CARGO_TARGET_DIR: ${{ github.workspace }}\opencode-app\target
+
+      - name: Verify bundled Infinite interface
+        shell: pwsh
+        run: |
+          if (!(Test-Path 'opencode-app/dist/rune/opencode-desktop.exe')) { throw 'Rune executable was not built' }
+          if (!(Test-Path 'opencode-app/dist/rune/plugins/opencode-infinite/plugin.toml')) { throw 'Infinite GUI plugin was not bundled' }
+          if (!(Test-Path 'opencode-app/dist/rune/plugins/opencode-infinite/init.js')) { throw 'Infinite GUI entrypoint was not bundled' }
+
+      - name: Package Windows x64 artifact
+        shell: pwsh
+        run: |
+          Compress-Archive -Path 'opencode-app/dist/rune/*' -DestinationPath 'OpenCode-Infinite-Rune-Windows-x64.zip' -CompressionLevel Optimal
+
+      - name: Upload Windows x64 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: opencode-infinite-rune-windows-x64
+          path: OpenCode-Infinite-Rune-Windows-x64.zip
+          if-no-files-found: error
+          retention-days: 30
