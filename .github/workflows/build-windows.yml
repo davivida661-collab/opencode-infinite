@@ -45,15 +45,21 @@ jobs:
         run: bun install --frozen-lockfile
 
       - name: Build web interface
-        working-directory: opencode-app/packages/app
-        run: bun run build
+        working-directory: opencode-app
+        shell: pwsh
+        run: |
+          Set-Location packages/app
+          bun run build
         env:
           OPENCODE_CHANNEL: latest
           OPENCODE_VERSION: 2.67.0
 
       - name: Build bundled CLI
-        working-directory: opencode-app/packages/cli
-        run: bun run build --single --baseline
+        working-directory: opencode-app
+        shell: pwsh
+        run: |
+          Set-Location packages/cli
+          bun run build --single --baseline
         env:
           OPENCODE_CHANNEL: latest
           OPENCODE_VERSION: 2.67.0
