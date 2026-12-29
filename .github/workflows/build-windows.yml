@@ -44,6 +44,15 @@ jobs:
         working-directory: opencode-app
         run: bun install --frozen-lockfile
 
+      - name: Build Rune web bundle
+        shell: pwsh
+        working-directory: opencode-app
+        run: |
+          rustup target add wasm32-unknown-unknown
+          cargo install wasm-bindgen-cli --version 0.2.129 --locked
+          Set-Location packages/desktop
+          pwsh scripts/web.ps1 -NoServe
+
       - name: Build bundled CLI
         working-directory: opencode-app
         shell: pwsh
