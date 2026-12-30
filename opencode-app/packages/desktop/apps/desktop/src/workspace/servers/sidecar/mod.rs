@@ -745,6 +745,30 @@ fn registration_file(
     Some(state.join("opencode").join(name))
 }
 
+fn inject_bundled_infinite_plugin(env: &mut BTreeMap<String, String>) {
+    let Ok(executable) = std::env::current_exe() else {
+        return;
+    };
+    let Some(app_dir) = executable.parent() else {
+        return;
+    };
+    let plugin_dir = app_dir.join("plugins").join("opencode-infinite");
+    if !plugin_dir.join("package.json").is_file() || !plugin_dir.join("src").join("index.ts").is_file() {
+        return;
+    }
+
+    // OPENCODE_CONFIG_CONTENT is the highest-priority config layer. The Rune
+    // bundle must activate its server half even when the user has no plugin
+    // entry in opencode.json. JSON encoding preserves Windows path separators.
+    let Ok(plugin_json) = serde_json::to_string(&plugin_dir.to_string_lossy()) else {
+        return;
+    };
+    env.insert(
+        "OPENCODE_CONFIG_CONTENT".to_owned(),
+        format!(r#"{{"plugins":[{}]}}"#, plugin_json),
+    );
+}
+
 /// BackgroundService.ensure (packages/desktop/src/main/service/background-service.ts:52-156).
 fn ensure_service(mode: ConnectMode, policy: VersionPolicy, disposed: &AtomicBool) -> Result<ConnectedService, String> {
     let (reuse, isolated) = server_flags();
@@ -762,6 +786,7 @@ fn ensure_service(mode: ConnectMode, policy: VersionPolicy, disposed: &AtomicBoo
         );
         shell_env::apply_saved_service_env(&mut env, saved);
     }
+    inject_bundled_infinite_plugin(&mut env);
 
     let bundled_version = if reuse || !resolved.bundled { None } else { resolved.version.clone() };
     let version = match policy {

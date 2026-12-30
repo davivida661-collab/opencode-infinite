@@ -78,6 +78,14 @@ jobs:
           OPENCODE_VERSION: 2.67.0
           OPENCODE_WEB_DIR: ${{ github.workspace }}\opencode-app\target\web
 
+      - name: Build Infinite Windows sidecar
+        shell: pwsh
+        run: |
+          cargo build --manifest-path plugin/sidecar/Cargo.toml --release --target x86_64-pc-windows-msvc
+          $sidecarDir = 'plugin/sidecar/bin'
+          New-Item -ItemType Directory -Force -Path $sidecarDir | Out-Null
+          Copy-Item 'target/x86_64-pc-windows-msvc/release/infinite-sidecar.exe' "$sidecarDir/infinite-sidecar.exe" -Force
+
       - name: Build Rune desktop with Infinite UI and plugin
         working-directory: opencode-app
         run: bun script/build-rune.ts --profile release-thin --out dist/rune
@@ -93,6 +101,10 @@ jobs:
           if (!(Test-Path 'opencode-app/dist/rune/opencode-desktop.exe')) { throw 'Rune executable was not built' }
           if (!(Test-Path 'opencode-app/dist/rune/plugins/opencode-infinite/gui/plugin.toml')) { throw 'Infinite GUI plugin was not bundled' }
           if (!(Test-Path 'opencode-app/dist/rune/plugins/opencode-infinite/gui/init.js')) { throw 'Infinite GUI entrypoint was not bundled' }
+          if (!(Test-Path 'opencode-app/dist/rune/plugins/opencode-infinite/package.json')) { throw 'Infinite server plugin manifest was not bundled' }
+          if (!(Test-Path 'opencode-app/dist/rune/plugins/opencode-infinite/src/index.ts')) { throw 'Infinite server plugin entrypoint was not bundled' }
+          if (!(Test-Path 'opencode-app/dist/rune/plugins/opencode-infinite/src/rpc.ts')) { throw 'Infinite server RPC contract was not bundled' }
+          if (!(Test-Path 'opencode-app/dist/rune/plugins/opencode-infinite/sidecar/bin/infinite-sidecar.exe')) { throw 'Infinite Windows sidecar was not bundled' }
 
       - name: Package Windows x64 artifact
         shell: pwsh
