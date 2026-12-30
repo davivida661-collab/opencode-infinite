@@ -145,10 +145,10 @@ if (-not $NoBuild) {
         $script:opencodeDesktopOutDir = $null
         & $runCargo @wrap @CargoArgs --message-format=json-render-diagnostics | ForEach-Object {
           $line = [string]$_
-          if ($line.StartsWith('{') -and $line.Contains('"build-script-executed"') -and $line.Contains('opencode-desktop')) {
+          if ($line.Contains('"build-script-executed"') -and $line.Contains('opencode-desktop')) {
             try {
               $msg = $line | ConvertFrom-Json
-              if ($msg.reason -eq 'build-script-executed' -and $msg.out_dir -and ([string]$msg.out_dir -match '[/\\]wasm32-unknown-unknown[/\\][^/\\]+[/\\]build[/\\]opencode-desktop-[0-9a-f]+[/\\]out$')) {
+              if ($msg.reason -eq 'build-script-executed' -and $msg.out_dir) {
                 $script:opencodeDesktopOutDir = [string]$msg.out_dir
               }
             } catch {}
