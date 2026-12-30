@@ -155,6 +155,14 @@ if (-not $NoBuild) {
           }
         }
         $script:webCargoExit = $LASTEXITCODE
+        if (-not $script:opencodeDesktopOutDir -and -not $script:webCargoExit) {
+          $buildOutRoot = Join-Path $root 'target/wasm32-unknown-unknown/release/build'
+          $fallback = Get-ChildItem -LiteralPath $buildOutRoot -Directory -Filter 'opencode-desktop-*' -ErrorAction SilentlyContinue |
+            ForEach-Object { Join-Path $_.FullName 'out' } |
+            Where-Object { Test-Path -LiteralPath $_ -PathType Container } |
+            Sort-Object | Select-Object -Last 1
+          if ($fallback) { $script:opencodeDesktopOutDir = [string]$fallback }
+        }
       } else {
         & $runCargo @wrap @CargoArgs
         $script:webCargoExit = $LASTEXITCODE
