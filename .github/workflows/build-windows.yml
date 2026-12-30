@@ -91,8 +91,8 @@ jobs:
         shell: pwsh
         run: |
           if (!(Test-Path 'opencode-app/dist/rune/opencode-desktop.exe')) { throw 'Rune executable was not built' }
-          if (!(Test-Path 'opencode-app/dist/rune/plugins/opencode-infinite/plugin.toml')) { throw 'Infinite GUI plugin was not bundled' }
-          if (!(Test-Path 'opencode-app/dist/rune/plugins/opencode-infinite/init.js')) { throw 'Infinite GUI entrypoint was not bundled' }
+          if (!(Test-Path 'opencode-app/dist/rune/plugins/opencode-infinite/gui/plugin.toml')) { throw 'Infinite GUI plugin was not bundled' }
+          if (!(Test-Path 'opencode-app/dist/rune/plugins/opencode-infinite/gui/init.js')) { throw 'Infinite GUI entrypoint was not bundled' }
 
       - name: Package Windows x64 artifact
         shell: pwsh
