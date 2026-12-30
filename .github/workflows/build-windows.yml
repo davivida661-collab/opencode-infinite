@@ -76,6 +76,7 @@ jobs:
         env:
           OPENCODE_CHANNEL: latest
           OPENCODE_VERSION: 2.67.0
+          OPENCODE_WEB_DIR: ${{ github.workspace }}\opencode-app\target\web
 
       - name: Build Rune desktop with Infinite UI and plugin
         working-directory: opencode-app
