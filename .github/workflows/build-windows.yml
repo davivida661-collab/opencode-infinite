@@ -86,7 +86,7 @@ jobs:
           cargo build --manifest-path plugin/sidecar/Cargo.toml --release --target x86_64-pc-windows-msvc
           $sidecarDir = 'plugin/sidecar/bin'
           New-Item -ItemType Directory -Force -Path $sidecarDir | Out-Null
-          Copy-Item 'target/x86_64-pc-windows-msvc/release/infinite-sidecar.exe' "$sidecarDir/infinite-sidecar.exe" -Force
+          Copy-Item 'plugin/sidecar/target/x86_64-pc-windows-msvc/release/infinite-sidecar.exe' "$sidecarDir/infinite-sidecar.exe" -Force
 
       - name: Build Rune desktop with Infinite UI and plugin
         working-directory: opencode-app
