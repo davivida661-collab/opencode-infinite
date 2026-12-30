@@ -36,14 +36,16 @@ jobs:
             ~/.cargo
             ~/.bun/install/cache
             opencode-app/target
-            opencode-app/node_modules
-          key: windows-x64-${{ runner.os }}-wasm-bindgen-0.2.129-${{ hashFiles('opencode-app/Cargo.lock', 'opencode-app/bun.lock') }}
+          key: windows-x64-v2-${{ runner.os }}-wasm-bindgen-0.2.129-${{ hashFiles('opencode-app/Cargo.lock', 'opencode-app/bun.lock') }}
           restore-keys: |
-            windows-x64-${{ runner.os }}-wasm-bindgen-
+            windows-x64-v2-${{ runner.os }}-wasm-bindgen-
 
       - name: Install JavaScript dependencies
         working-directory: opencode-app
-        run: bun install --frozen-lockfile
+        shell: pwsh
+        run: |
+          Remove-Item -Recurse -Force node_modules -ErrorAction SilentlyContinue
+          bun install --frozen-lockfile
 
       - name: Build Rune web bundle
         shell: pwsh
