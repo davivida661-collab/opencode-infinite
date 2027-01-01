@@ -79,7 +79,7 @@ jobs:
           Compress-Archive -Path 'opencode-app/dist/rune/*' -DestinationPath 'OpenCode-Infinite-Rune-Windows-x64.zip' -CompressionLevel Optimal
 
       - name: Upload Windows x64 artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: opencode-infinite-rune-windows-x64
           path: OpenCode-Infinite-Rune-Windows-x64.zip
